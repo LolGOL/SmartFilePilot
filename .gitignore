@@ -15,6 +15,7 @@ __pycache__/
 # Packaging / build artifacts
 build/
 dist/
+*.spec
 *.egg-info/
 
 # SmartFilePilot runtime state, user data & backups

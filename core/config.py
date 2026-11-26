@@ -2,11 +2,32 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_CONFIG_PATH = BASE_DIR / "config.json"
+
+def get_base_dir() -> Path:
+    """Возвращает директорию данных рядом с .exe при сборке или корень проекта."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
+def get_default_config_path() -> Path:
+    return get_base_dir() / "config.json"
+
+
+def get_resource_path(relative_path: str | Path) -> Path:
+    """Возвращает путь к встроенному ресурсу (учитывает sys._MEIPASS при сборке)."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if getattr(sys, "frozen", False) and meipass:
+        return Path(meipass) / relative_path
+    return Path(__file__).resolve().parent.parent / relative_path
+
+
+BASE_DIR = get_base_dir()
+DEFAULT_CONFIG_PATH = get_default_config_path()
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "downloads_dir": str(Path.home() / "Downloads"),
@@ -91,7 +112,7 @@ def normalize_ext(ext: str) -> str:
 
 
 def load_config(path: Path | None = None) -> dict[str, Any]:
-    target = path or DEFAULT_CONFIG_PATH
+    target = path or get_default_config_path()
     data = copy.deepcopy(DEFAULT_CONFIG)
     if target.exists():
         try:
@@ -108,7 +129,7 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
 
 
 def save_config(config: dict[str, Any], path: Path | None = None) -> None:
-    target = path or DEFAULT_CONFIG_PATH
+    target = path or get_default_config_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
         json.dumps(config, ensure_ascii=False, indent=2),

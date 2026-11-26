@@ -39,6 +39,21 @@ python main.py
 
 На Windows для быстрого фонового запуска через существующее окружение `.venv` также можно использовать [Запуск.bat](Запуск.bat).
 
+### Установка из GitHub Releases (без Python)
+
+1. Скачайте `SmartFilePilot.exe` со страницы [GitHub Releases](https://github.com/LolGOL/SmartFilePilot/releases).
+2. Поместите `SmartFilePilot.exe` в любую постоянную папку (например, `C:\Tools\SmartFilePilot\`).
+3. Запустите `SmartFilePilot.exe` — настройки (`config.json`) и журнал операций (`history.json`) будут сохраняться рядом с `.exe` и сохранятся между запусками.
+
+### Сборка автономного `.exe`
+
+```powershell
+.\.venv\Scripts\pip.exe install -r requirements-dev.txt
+.\build_exe.bat
+```
+
+Скрипт [build_exe.bat](build_exe.bat) при необходимости перегенерирует иконку `assets/app.ico`, очищает `build/` и `dist/` и собирает единый файл `dist\SmartFilePilot.exe` без консольного окна.
+
 ## Тестирование
 
 ```powershell

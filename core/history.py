@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
+from core.config import get_base_dir
+
 
 @dataclass
 class HistoryEntry:
@@ -29,7 +31,7 @@ class HistoryManager:
     """Потокобезопасный журнал операций с сохранением в history.json и откатом."""
 
     def __init__(self, history_path: Path | None = None) -> None:
-        base_dir = Path(__file__).resolve().parent.parent
+        base_dir = get_base_dir()
         self.history_path = history_path or (base_dir / "history.json")
         self._lock = threading.Lock()
         self._entries: list[dict] = self._load()

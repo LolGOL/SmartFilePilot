@@ -66,7 +66,13 @@ from PySide6.QtWidgets import (
     QLabel,
 )
 
-from core.config import DEFAULT_CONFIG_PATH, load_config, normalize_ext, save_config
+from core.config import (
+    get_default_config_path,
+    get_resource_path,
+    load_config,
+    normalize_ext,
+    save_config,
+)
 from core.duplicates import (
     DuplicateFile,
     DuplicateGroup,
@@ -631,7 +637,13 @@ def apply_windows_dark_titlebar(hwnd: int) -> None:
 
 
 def build_app_icon() -> QIcon:
-    """Создаёт векторную иконку приложения без внешних ресурсов."""
+    """Загружает фирменную иконку assets/app.ico или рисует векторный fallback."""
+    icon_path = get_resource_path(Path("assets") / "app.ico")
+    if icon_path.exists():
+        icon = QIcon(str(icon_path))
+        if not icon.isNull():
+            return icon
+
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
@@ -1015,7 +1027,7 @@ class PrefixRuleDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self, config_path: Path | None = None, history_path: Path | None = None) -> None:
         super().__init__()
-        self.config_path = config_path or DEFAULT_CONFIG_PATH
+        self.config_path = config_path or get_default_config_path()
         self.config: dict[str, Any] = load_config(self.config_path)
         self.history = HistoryManager(history_path=history_path)
         self._session_start_index = self.history.total_count()

@@ -2,12 +2,20 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from core.config import DEFAULT_CONFIG, load_config
+from core.config import (
+    DEFAULT_CONFIG,
+    get_base_dir,
+    get_default_config_path,
+    get_resource_path,
+    load_config,
+    save_config,
+)
 from core.duplicates import move_to_duplicates_folder, scan_duplicates, scan_duplicates_with_stats
 from core.history import HistoryManager
 from core.organizer import FileOrganizer
@@ -321,6 +329,50 @@ class SmartFilePilotSmokeTests(unittest.TestCase):
             self.assertTrue(old_file.exists())
         finally:
             watcher.stop()
+
+    def test_frozen_base_dir_and_resource_path(self) -> None:
+        project_root = Path(__file__).resolve().parent.parent
+        self.assertEqual(get_base_dir(), project_root)
+        self.assertEqual(get_default_config_path(), project_root / "config.json")
+        self.assertEqual(get_resource_path(Path("assets") / "app.ico"), project_root / "assets" / "app.ico")
+
+        exe_dir = self.root / "portable_release"
+        exe_dir.mkdir(parents=True, exist_ok=True)
+        fake_exe = exe_dir / "SmartFilePilot.exe"
+        fake_meipass = self.root / "_MEIPASS_tmp"
+        fake_meipass.mkdir(parents=True, exist_ok=True)
+
+        with (
+            mock.patch.object(sys, "frozen", True, create=True),
+            mock.patch.object(sys, "executable", str(fake_exe)),
+            mock.patch.object(sys, "_MEIPASS", str(fake_meipass), create=True),
+        ):
+            self.assertEqual(get_base_dir(), exe_dir.resolve())
+            self.assertEqual(get_default_config_path(), exe_dir.resolve() / "config.json")
+            self.assertEqual(
+                get_resource_path(Path("assets") / "app.ico"),
+                fake_meipass / "assets" / "app.ico",
+            )
+
+            cfg_to_save = copy.deepcopy(DEFAULT_CONFIG)
+            cfg_to_save["mode"] = "manual"
+            save_config(cfg_to_save)
+            self.assertTrue((exe_dir / "config.json").exists())
+            self.assertFalse((fake_meipass / "config.json").exists())
+            loaded_cfg = load_config()
+            self.assertEqual(loaded_cfg["mode"], "manual")
+
+            frozen_history = HistoryManager()
+            self.assertEqual(frozen_history.history_path, exe_dir.resolve() / "history.json")
+            frozen_history.record(
+                action="move",
+                source_path=self.downloads / "demo.txt",
+                dest_path=self.downloads / "Документы" / "demo.txt",
+                category="Документы",
+                size=42,
+            )
+            self.assertTrue((exe_dir / "history.json").exists())
+            self.assertFalse((fake_meipass / "history.json").exists())
 
 
 if __name__ == "__main__":

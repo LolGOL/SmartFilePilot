@@ -15,6 +15,7 @@ def main() -> int:
     app.setFont(QFont("Segoe UI", 9))
 
     window = MainWindow()
+    app.setWindowIcon(window.app_icon)
     window.show()
     return app.exec()
 
