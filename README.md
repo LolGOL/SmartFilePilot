@@ -27,7 +27,7 @@
 ## Установка и запуск
 
 ```powershell
-git clone https://github.com/<your-username>/SmartFilePilot.git
+git clone https://github.com/LolGOL/SmartFilePilot.git
 cd SmartFilePilot
 
 python -m venv .venv
