@@ -1,0 +1,1 @@
+"""Ядро Smart File Pilot."""
